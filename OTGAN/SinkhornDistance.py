@@ -78,7 +78,7 @@ def sinkhorn_dist_log(X, Y, epsilon=0.1, max_iter=100, thresh=1e-1):
     return divergence
 
 
-def sinkhorn_loss_normal(X, Y, device=device, reg=1, maxiter=100):
+def sinkhorn_loss_normal(X, Y, device=device, reg=1, maxiter=100, backp_sinkhorn=False):
     """
     Function which computes the autodiff sharp entropic OT loss.
     TODO :
@@ -100,29 +100,52 @@ def sinkhorn_loss_normal(X, Y, device=device, reg=1, maxiter=100):
     mu = (torch.ones(batch_size_x) / batch_size_x).to(torch.double).to(device)
     nu = (torch.ones(batch_size_y) / batch_size_y).to(torch.double).to(device)
     v = torch.ones_like(nu).to(device)
-    with torch.no_grad():
+    
+    #MATHIAS: added backprop option as in Genevay
+    if backp_sinkhorn :
         K = torch.exp(-C / reg).to(float).to(device)
         for i in range(maxiter):
             u = mu / (torch.matmul(K, v) + 1e-8)
             v = nu / (torch.matmul(K.T, u) + 1e-8)
+            
+    else:
+        with torch.no_grad():
+                K = torch.exp(-C / reg).to(float).to(device)
+                for i in range(maxiter):
+                    u = mu / (torch.matmul(K, v) + 1e-8)
+                    v = nu / (torch.matmul(K.T, u) + 1e-8)
 
     P = torch.matmul(torch.diag(u), torch.matmul(K, torch.diag(v)))
     return torch.sum(P * C)
 
 
-def loss_func(X, Xprime, Y, Yprime, epsilon=0.1):
-    loss_XY = sinkhorn_loss_normal(X, Y, reg=epsilon)
-    loss_XYprime = sinkhorn_loss_normal(X, Yprime, reg=epsilon)
-    loss_XprimeY = sinkhorn_loss_normal(Xprime, Y, reg=epsilon)
-    loss_XprimeYprime = sinkhorn_loss_normal(Xprime, Yprime, reg=epsilon)
+def loss_func(X, Xprime, Y, Yprime, epsilon=0.1, backp_sinkhorn=False, genevay=False):
+    
+    if genevay:
+        loss_XY = sinkhorn_loss_normal(X, Y, reg=epsilon, backp_sinkhorn=backp_sinkhorn)
+        
+        loss_XX = 2 * sinkhorn_loss_normal(X, X, reg=epsilon, backp_sinkhorn=backp_sinkhorn)
+        loss_YY = 2 * sinkhorn_loss_normal(Y, X, reg=epsilon, backp_sinkhorn=backp_sinkhorn)
+    
+        loss = loss_XY-loss_XX - loss_YY
+        
+        return loss, loss, loss
+    
+    
+    loss_XY = sinkhorn_loss_normal(X, Y, reg=epsilon, backp_sinkhorn=backp_sinkhorn)
+    loss_XYprime = sinkhorn_loss_normal(X, Yprime, reg=epsilon, backp_sinkhorn=backp_sinkhorn)
+    loss_XprimeY = sinkhorn_loss_normal(Xprime, Y, reg=epsilon, backp_sinkhorn=backp_sinkhorn)
+    loss_XprimeYprime = sinkhorn_loss_normal(Xprime, Yprime, reg=epsilon, backp_sinkhorn=backp_sinkhorn)
 
     loss_generator = loss_XY + loss_XYprime + loss_XprimeY + loss_XprimeYprime
 
-    loss_XXprime = 2 * sinkhorn_loss_normal(X, Xprime, reg=epsilon)
-    loss_YYprime = 2 * sinkhorn_loss_normal(Y, Yprime, reg=epsilon)
+    loss_XXprime = 2 * sinkhorn_loss_normal(X, Xprime, reg=epsilon, backp_sinkhorn=backp_sinkhorn)
+    loss_YYprime = 2 * sinkhorn_loss_normal(Y, Yprime, reg=epsilon, backp_sinkhorn=backp_sinkhorn)
 
     loss_critic = loss_XXprime + loss_YYprime
 
     loss = loss_generator - loss_critic
 
     return loss, loss_generator, loss_critic
+
+

@@ -39,6 +39,9 @@ if __name__ == "__main__":
     )
     parser.add_argument("--score", dest="score", action="store_true")
     parser.add_argument("--no-score", dest="score", action="store_false")
+    parser.add_argument('-gs', "--backp_sinkhorn", type=bool, default=False, help="backpropagate through the sinhorn algo as in Genevay" )
+    parser.add_argument('-gv', "--genevay", type=bool, default=False, help="genevay loss" )
+    parser.add_argument('-e', "--epsilon", type=float, default=0.1, help="regularization parameter" )
 
     parser.set_defaults(score=True)
     args = parser.parse_args()
@@ -47,5 +50,8 @@ if __name__ == "__main__":
         batch_size=args.batch_size, 
         INCEPTION_SCORE=args.score,
         save_epoch=args.save_epoch,
-        sample_interval=args.sample_interval
+        sample_interval=args.sample_interval,
+        epsilon = args.epsilon,
+        backp_sinkhorn=args.backp_sinkhorn,
+        genevay= args.genevay
     )

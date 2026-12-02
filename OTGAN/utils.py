@@ -9,7 +9,7 @@ import torch.nn.functional as F
 from torch.utils import data
 from torch.autograd import Variable
 from tqdm.auto import tqdm
-import ot
+# import ot
 from torchvision.transforms.functional import to_pil_image, resize, to_tensor, normalize
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")

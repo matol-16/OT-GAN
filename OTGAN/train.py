@@ -41,6 +41,9 @@ def train_and_evaluate(
     LOAD_MODEL=False,
     WEIGHT_INIT=False,
     use_cuda=True,
+    backp_sinkhorn=False,
+    genevay=False,
+    epsilon=0.1
 ):
     # Hyperparameter
     # batch_size = batch_size
@@ -49,7 +52,7 @@ def train_and_evaluate(
     lr = 3e-4
     beta1 = 0.5
     beta2 = 0.999
-    epsilon = 1
+    epsilon = epsilon # MATHIAS: pas utilisé dans le code initial
     n_gen = 3  # number of generator updates / discriminator update
     N_inception = 100  # Number of batches
     if channels == 1:
@@ -153,7 +156,7 @@ def train_and_evaluate(
                 # Encoded Real images
                 X, Xprime = dmodel(im1), dmodel(im2)
 
-                loss, loss_generator, loss_critic = loss_func(X, Xprime, Y, Yprime)
+                loss, loss_generator, loss_critic = loss_func(X, Xprime, Y, Yprime, backp_sinkhorn=backp_sinkhorn, genevay= genevay, epsilon=epsilon)
 
                 G_epoch_loss += loss_generator.detach().cpu().numpy()
                 D_epoch_loss += loss_critic.detach().cpu().numpy()
@@ -165,6 +168,8 @@ def train_and_evaluate(
                 else:
                     loss.backward()
                     optimizer_G.step()
+                    
+                #MATHIAS: record gradients of the sinkhorn estimation
 
                 # Save generated images for inception score
                 if len(imgs) < N_inception:
