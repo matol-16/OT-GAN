@@ -83,7 +83,7 @@ def inception_score_training(imgs,inception_model, gmodel, batch_size=32, N =100
     up = nn.Upsample(size=(299, 299), mode='bilinear',align_corners=False ).to(device)
     
     # Get predictions
-    preds = np.zeros((batch_size*N, 1000))
+    preds = np.zeros((sum(len(s) for s in imgs), 1000))
 
     with torch.no_grad():
         for i, samples in enumerate(imgs):
@@ -95,7 +95,7 @@ def inception_score_training(imgs,inception_model, gmodel, batch_size=32, N =100
     split_scores = []
 
     for k in range(splits):
-        part = preds[k * (N // splits): (k+1) * (N // splits), :]
+        part = preds[k * (len(preds) // splits): (k+1) * (len(preds) // splits), :]
         py = np.mean(part, axis=0)
         scores = []
         for i in range(part.shape[0]):

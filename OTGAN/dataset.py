@@ -29,7 +29,7 @@ class DoubleBatchDataset(data.Dataset):
 
     def __getitem__(self, index):
         # return the tuple of data , ignores the taget
-        return self.dataset1[index][0], self.dataset2[index][0]
+        return self.dataset1[index][0], self.dataset2[(index+1)%len(self.dataset2)][0] #ensures independent image pairs !
 
 
 def load_CIFAR10(batch_size=64, img_size=32):
@@ -43,6 +43,7 @@ def load_CIFAR10(batch_size=64, img_size=32):
     trainset = torchvision.datasets.CIFAR10(
         root="./data_CIFAR10", train=True, download=True, transform=transform
     )
+    
 
     cifar10 = DoubleBatchDataset(trainset, trainset)
 
