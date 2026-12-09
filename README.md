@@ -33,7 +33,17 @@ The directory is structured as follows. We changed dataset.py, Generator.py, __m
 To run the training follow these steps :
 1. cd to the directory of the repo
 
-2. reproduce training the 3 models (OT-GAN, OT-GAN with Sinkhorn backpropagation, Genevay instantiation):
+2. Create a conda environment and install requirements:
+
+`conda create -n otgan  python=3.9`
+
+Activate the environment
+`conda activate otgan`
+
+Install required packages
+`pip install -r requirements.txt`
+
+3. reproduce training the 3 models (OT-GAN, OT-GAN with Sinkhorn backpropagation, Genevay instantiation):
 
 **OT-GAN**: `python -m OTGAN -b 100 -e 100 -sk 100 -p "eps_10_bs_100_sk_100_gs_gv/"`
 
@@ -41,7 +51,7 @@ To run the training follow these steps :
 
 **Genevay**: `python -m OTGAN -b 100 -e 100 -sk 100 -gs -gv -p "eps_10_bs_100_sk_100_gs_gv_v2/"`
 
-3. Plot Figure 4 (in the results folder of the first experiment in the list):
+4. Plot Figure 4 (in the results folder of the first experiment in the list):
 
 `python -m OTGAN -b 100 -e 100 -sk 100 -a -p "eps_10_bs_100_sk_100_gs_gv_v2/","eps_10_bs_100_sk_100v2/","eps_10_bs_100_gs_sk_100v2/" - na "Genevay","OT-GAN","OT-GAN diff"`
 
